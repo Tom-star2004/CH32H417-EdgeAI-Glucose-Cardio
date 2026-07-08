@@ -1,0 +1,169 @@
+# ============================================================
+# Edge Impulse AI 推理编译规则 - CH32H417 V5F 核 (双模型版)
+# obj/makefile 通过 "-include ../makefile.defs" 自动加载本文件
+# ============================================================
+
+# ---- 1. 源文件 & 目标文件 ----
+# ai_infer.cpp 是唯一包含 ei_run_classifier.h 的 TU，避免 multiple definition
+
+CPP_SRCS += ../User/ai_infer.cpp
+CPP_SRCS += ../User/glucose_infer.cpp
+CPP_SRCS += ../Ai/tflite-model/tflite_learn_929764_3_compiled.cpp
+CPP_SRCS += ../Ai/ei_classifier_porting_ch32.cpp
+
+OBJS += ./User/ai_infer.o
+OBJS += ./User/glucose_infer.o
+OBJS += ./Ai/tflite-model/tflite_learn_929764_3_compiled.o
+OBJS += ./Ai/ei_classifier_porting_ch32.o
+
+TFLITE_CC_SRCS := $(wildcard ../Ai/edge-impulse-sdk/tensorflow/lite/micro/*.cc)
+TFLITE_CC_SRCS += $(wildcard ../Ai/edge-impulse-sdk/tensorflow/lite/micro/kernels/*.cc)
+TFLITE_CC_SRCS += $(wildcard ../Ai/edge-impulse-sdk/tensorflow/lite/micro/memory_planner/*.cc)
+TFLITE_CC_SRCS += $(wildcard ../Ai/edge-impulse-sdk/tensorflow/lite/core/api/*.cc)
+TFLITE_CC_SRCS += $(wildcard ../Ai/edge-impulse-sdk/tensorflow/lite/kernels/*.cc)
+TFLITE_CC_SRCS += $(wildcard ../Ai/edge-impulse-sdk/tensorflow/lite/kernels/internal/*.cc)
+TFLITE_CC_SRCS += $(wildcard ../Ai/edge-impulse-sdk/tensorflow/lite/kernels/internal/reference/*.cc)
+TFLITE_CC_SRCS += $(wildcard ../Ai/edge-impulse-sdk/tensorflow/lite/kernels/internal/optimized/*.cc)
+
+KISSFFT_SRCS := $(wildcard ../Ai/edge-impulse-sdk/dsp/kissfft/*.c)
+
+CPP_SRCS += $(TFLITE_CC_SRCS)
+C_SRCS += $(KISSFFT_SRCS)
+OBJS += $(patsubst ../%.cc,./%.o,$(TFLITE_CC_SRCS))
+OBJS += $(patsubst ../%.c,./%.o,$(KISSFFT_SRCS))
+
+# ---- 2. 编译器参数 ----
+
+EI_ARCH := -march=rv32imac_zba_zbb_zbc_zbs_xw -mabi=ilp32 -msmall-data-limit=8 -msave-restore -fmax-errors=20
+
+EI_INC_COMMON := -I"../Ai" -I"../../Common/Debug" -I"../../Common/Core" -I"../../Common/Peripheral/inc" -I"../../Common/Common" -I"../User" -I"../Driver" -I"../Ai/edge-impulse-sdk" -I"../Ai/edge-impulse-sdk/classifier" -I"../Ai/edge-impulse-sdk/dsp" -I"../Ai/edge-impulse-sdk/tensorflow" -I"../Ai/edge-impulse-sdk/CMSIS/NN/Include" -I"../Ai/edge-impulse-sdk/CMSIS/DSP/Include" -I"../Ai/edge-impulse-sdk/third_party/flatbuffers/include" -I"../Ai/edge-impulse-sdk/third_party/gemmlowp" -I"../Ai/edge-impulse-sdk/third_party/ruy"
+
+EI_CHARSET_FLAGS := -finput-charset=UTF-8 -fexec-charset=UTF-8
+
+EI_CXXFLAGS := $(EI_ARCH) -Os -fmessage-length=0 -fsigned-char -ffunction-sections -fdata-sections -fno-common -g -DCore_V5F -std=gnu++14 $(EI_CHARSET_FLAGS) -D_GLIBCXX_USE_C99_MATH=1 -D_GLIBCXX_USE_C99=1 -fno-rtti -fno-exceptions
+EI_CFLAGS := $(EI_ARCH) -Os -fmessage-length=0 -fsigned-char -ffunction-sections -fdata-sections -fno-common -g -DCore_V5F -std=gnu99 $(EI_CHARSET_FLAGS) $(EI_INC_COMMON)
+
+# ---- 3. 编译规则 ----
+
+LVGL_PORT_INC := $(EI_INC_COMMON) -I"../../Common" -I"../../Common/ui" -I"../../ThirdParty/LVGL/lvgl"
+LVGL_PORT_CFLAGS := $(EI_ARCH) -Os -fmessage-length=0 -fsigned-char -ffunction-sections -fdata-sections -fno-common -Wunused -Wuninitialized -g -DCore_V5F -DRun_Core=Run_Core_V5F -DDEBUG=DEBUG_UART1 -DLV_CONF_INCLUDE_SIMPLE -std=gnu99 $(EI_CHARSET_FLAGS) $(LVGL_PORT_INC)
+LVGL_PORT_CONFIG_DEPS := ../../Common/board_config.h ../../Common/ili9488.h ../../Common/lv_port_disp.h
+
+C_SRCS += \
+../../Common/board_config.c \
+../../Common/ft6236.c \
+../../Common/ili9488.c \
+../../Common/lv_port_disp.c \
+../../Common/lv_port_indev.c \
+../../Common/ui/font_cn_14.c \
+../../Common/ui/font_cn_16.c \
+../../Common/ui/ui_styles.c \
+../../Common/ui/ui_home.c \
+../../Common/ui/ui_ai.c \
+../../Common/ui/ui.c
+
+C_DEPS += \
+./Common/board_config.d \
+./Common/ft6236.d \
+./Common/ili9488.d \
+./Common/lv_port_disp.d \
+./Common/lv_port_indev.d \
+./Common/ui/font_cn_14.d \
+./Common/ui/font_cn_16.d \
+./Common/ui/ui_styles.d \
+./Common/ui/ui_home.d \
+./Common/ui/ui_ai.d \
+./Common/ui/ui.d
+
+OBJS += \
+./Common/board_config.o \
+./Common/ft6236.o \
+./Common/ili9488.o \
+./Common/lv_port_disp.o \
+./Common/lv_port_indev.o \
+./Common/ui/font_cn_14.o \
+./Common/ui/font_cn_16.o \
+./Common/ui/ui_styles.o \
+./Common/ui/ui_home.o \
+./Common/ui/ui_ai.o \
+./Common/ui/ui.o
+
+DIR_OBJS += \
+./Common/*.o \
+./Common/ui/*.o
+
+DIR_DEPS += \
+./Common/*.d \
+./Common/ui/*.d
+
+DIR_EXPANDS += \
+./Common/*.253r.expand \
+./Common/ui/*.253r.expand
+
+-include lvgl_sources.mk
+
+LVGL_PORT_OBJS := \
+./Common/board_config.o \
+./Common/ft6236.o \
+./Common/ili9488.o \
+./Common/lv_port_disp.o \
+./Common/lv_port_indev.o \
+./Common/ui/font_cn_14.o \
+./Common/ui/font_cn_16.o \
+./Common/ui/ui_styles.o \
+./Common/ui/ui_home.o \
+./Common/ui/ui_ai.o \
+./Common/ui/ui.o
+
+LVGL_PORT_OBJS += $(LVGL_OBJS)
+OBJS := $(filter-out $(LVGL_PORT_OBJS),$(OBJS))
+OBJS += ./lvgl_port_v5f.a
+
+User/ai_infer.o: ../User/ai_infer.cpp
+	@mkdir -p $(dir $@)
+	riscv-wch-elf-g++ $(EI_CXXFLAGS) $(EI_INC_COMMON) -MMD -MP -MF"$(@:%.o=%.d)" -MT"$@" -c -o "$@" "$<"
+
+User/glucose_infer.o: ../User/glucose_infer.cpp
+	@mkdir -p $(dir $@)
+	riscv-wch-elf-g++ $(EI_CXXFLAGS) $(EI_INC_COMMON) -MMD -MP -MF"$(@:%.o=%.d)" -MT"$@" -c -o "$@" "$<"
+
+Ai/tflite-model/tflite_learn_929764_3_compiled.o: ../Ai/tflite-model/tflite_learn_929764_3_compiled.cpp
+	@mkdir -p $(dir $@)
+	riscv-wch-elf-g++ $(EI_CXXFLAGS) -DEI_CLASSIFIER_ALLOCATION_STATIC $(EI_INC_COMMON) -MMD -MP -MF"$(@:%.o=%.d)" -MT"$@" -c -o "$@" "$<"
+
+Ai/ei_classifier_porting_ch32.o: ../Ai/ei_classifier_porting_ch32.cpp
+	@mkdir -p $(dir $@)
+	riscv-wch-elf-g++ $(EI_CXXFLAGS) $(EI_INC_COMMON) -MMD -MP -MF"$(@:%.o=%.d)" -MT"$@" -c -o "$@" "$<"
+
+./Ai/%.o: ../Ai/%.cc
+	@mkdir -p $(dir $@)
+	riscv-wch-elf-g++ $(EI_CXXFLAGS) $(EI_INC_COMMON) -MMD -MP -MF"$(@:%.o=%.d)" -MT"$@" -c -o "$@" "$<"
+
+./Ai/%.o: ../Ai/%.c
+	@mkdir -p $(dir $@)
+	riscv-wch-elf-gcc $(EI_CFLAGS) -MMD -MP -MF"$(@:%.o=%.d)" -MT"$@" -c -o "$@" "$<"
+
+Common/%.o: ../../Common/%.c
+	@mkdir -p $(dir $@)
+	riscv-wch-elf-gcc $(LVGL_PORT_CFLAGS) -MMD -MP -MF"$(@:%.o=%.d)" -MT"$@" -c -o "$@" "$<"
+
+Common/ui/%.o: ../../Common/ui/%.c
+	@mkdir -p $(dir $@)
+	riscv-wch-elf-gcc $(LVGL_PORT_CFLAGS) -MMD -MP -MF"$(@:%.o=%.d)" -MT"$@" -c -o "$@" "$<"
+
+Common/board_config.o Common/ili9488.o Common/lv_port_disp.o: $(LVGL_PORT_CONFIG_DEPS)
+
+User/main.o: ../User/main.c
+	@mkdir -p $(dir $@)
+	riscv-wch-elf-gcc $(LVGL_PORT_CFLAGS) -MMD -MP -MF"$(@:%.o=%.d)" -MT"$@" -c -o "$@" "$<"
+
+User/ch32h417_it.o: ../User/ch32h417_it.c
+	@mkdir -p $(dir $@)
+	riscv-wch-elf-gcc $(LVGL_PORT_CFLAGS) -MMD -MP -MF"$(@:%.o=%.d)" -MT"$@" -c -o "$@" "$<"
+
+User/voice_module.o: ../User/voice_module.c
+	@mkdir -p $(dir $@)
+	riscv-wch-elf-gcc $(LVGL_PORT_CFLAGS) -MMD -MP -MF"$(@:%.o=%.d)" -MT"$@" -c -o "$@" "$<"
+
+./lvgl_port_v5f.a: $(LVGL_PORT_OBJS)
+	riscv-wch-elf-ar rcs "$@" $(LVGL_PORT_OBJS)

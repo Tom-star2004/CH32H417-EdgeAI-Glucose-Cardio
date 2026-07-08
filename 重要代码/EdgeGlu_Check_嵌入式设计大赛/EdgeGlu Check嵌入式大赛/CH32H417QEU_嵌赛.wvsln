@@ -1,0 +1,10 @@
+./CH32H417QEU_嵌赛.wvsln:
+-arm:${eclipse_home}/toolchain/arm-none-eabi-gcc/bin
+-build:${eclipse_home}/toolchain/Build Tools/bin
+-openocd name:openocd.exe
+-openocd path:${eclipse_home}/toolchain/OpenOCD/bin
+-rv:${eclipse_home}/toolchain/RISC-V Embedded GCC/bin
+./V3F
+../V3F
+./V5F
+../V5F

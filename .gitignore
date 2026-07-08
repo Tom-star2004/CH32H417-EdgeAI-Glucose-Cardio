@@ -1,0 +1,50 @@
+# Build outputs
+**/obj/
+**/build/
+**/cmake-build-*/
+**/*.o
+**/*.d
+**/*.a
+**/*.elf
+**/*.map
+**/*.lst
+**/*.bin
+**/*.hex
+**/*.rsp
+
+# Archives and packaged snapshots
+*.rar
+*.zip
+*.7z
+*.tar
+*.gz
+
+# IDE and local workspace state
+**/.mrs/
+**/.spec-workflow/
+.vscode/
+.idea/
+*.user
+*.tmp
+*.bak
+*.log
+
+# OS metadata
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Local credentials
+*.local
+*.secret
+secrets/
+
+# LVGL upstream material not required for this embedded firmware build
+**/ThirdParty/LVGL/lvgl/docs/
+**/ThirdParty/LVGL/lvgl/demos/
+**/ThirdParty/LVGL/lvgl/examples/
+**/ThirdParty/LVGL/lvgl/tests/
+**/ThirdParty/LVGL/lvgl/scripts/
+**/ThirdParty/LVGL/lvgl/env_support/
+**/ThirdParty/LVGL/lvgl/zephyr/
+**/ThirdParty/LVGL/lvgl/configs/

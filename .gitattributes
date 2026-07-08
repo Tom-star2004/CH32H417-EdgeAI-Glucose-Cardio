@@ -1,0 +1,20 @@
+* text=auto
+
+*.c text
+*.h text
+*.cpp text
+*.hpp text
+*.S text
+*.ld text
+*.mk text
+*.md text
+*.txt text
+
+*.pdf binary
+*.mp4 binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.bin binary
+*.pack binary
